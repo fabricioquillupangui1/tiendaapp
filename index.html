@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación - Tienda Híbrida v5</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        header { background: linear-gradient(135deg, #6200ee, #ff00ff); color: white; padding: 2rem; border-radius: 10px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .download-section { text-align: center; margin: 30px 0; padding: 20px; background: #fff; border-radius: 10px; border: 2px dashed #6200ee; }
+        .btn-download { background: #388E3C; color: white; padding: 15px 30px; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 1.2rem; display: inline-block; transition: transform 0.2s; }
+        .btn-download:hover { transform: scale(1.05); background: #2e7d32; }
+        h2 { color: #6200ee; border-bottom: 2px solid #ddd; padding-bottom: 10px; margin-top: 40px; }
+        .method-card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid #ff00ff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .tag { display: inline-block; background: #eee; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+        .tag-room { color: #d81b60; background: #fce4ec; }
+        .tag-cloud { color: #1976d2; background: #e3f2fd; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #6200ee; color: white; }
+        .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .feature-list { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Tienda App - Gestión de Inventario</h1>
+    <p>Documentación Técnica y Sistema de Sincronización Offline/Online</p>
+</header>
+
+<section class="download-section">
+    <h2>Descargar Aplicación</h2>
+    <p>Versión actual: 1.0.4 (Compilación con Room CRUD estable)</p>
+    <a href="app-debug.apk" class="btn-download">⬇️ DESCARGAR APK</a>
+    <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">*Asegúrate de permitir la instalación de fuentes desconocidas en tu Android.</p>
+</section>
+
+<section>
+    <h2>1. Introducción</h2>
+    <p>
+        Esta aplicación es una solución móvil avanzada para el control de inventarios. Utiliza una <strong>Arquitectura de Datos Híbrida</strong> que combina el almacenamiento local persistente (SQLite mediante Room) con la potencia de la nube (Supabase). 
+        El sistema permite a los administradores trabajar en entornos sin conexión a internet, garantizando que los datos se guarden en el dispositivo y puedan sincronizarse posteriormente de forma masiva.
+    </p>
+</section>
+
+<section>
+    <h2>2. Objetivos</h2>
+    <ul>
+        <li><strong>Persistencia Local:</strong> Garantizar que ningún dato se pierda si la conexión a internet falla.</li>
+        <li><strong>Sincronización Eficiente:</strong> Permitir la subida selectiva de productos nuevos o editados a la base de datos central.</li>
+        <li><strong>Interfaz Adaptativa:</strong> Ofrecer una experiencia de usuario fluida con validación de datos en tiempo real (teclados numéricos y filtros de caracteres).</li>
+        <li><strong>CRUD Completo:</strong> Implementar las cuatro operaciones fundamentales (Crear, Leer, Actualizar, Borrar) en el almacenamiento del dispositivo.</li>
+    </ul>
+</section>
+
+<section>
+    <h2>3. Arquitectura del Sistema</h2>
+    <div class="feature-list">
+        <div>
+            <h3>Base de Datos Local (Room)</h3>
+            <p>Gestiona la tabla <code>productos_locales</code>. Funciona como un búfer o almacén previo antes de la publicación final.</p>
+        </div>
+        <div>
+            <h3>Base de Datos Nube (Supabase)</h3>
+            <p>Repositorio central donde se consolidan todos los productos sincronizados para su visualización en la tienda principal.</p>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>4. Métodos Principales Utilizados</h2>
+
+    <div class="method-card">
+        <span class="tag tag-room">Local</span>
+        <h3><code>guardarEnLocal(nombre, precio, stock, ...)</code></h3>
+        <p>Inserta un nuevo registro en Room. El campo <code>sincronizado</code> se establece por defecto en <strong>false</strong>.</p>
+    </div>
+
+    <div class="method-card">
+        <span class="tag tag-room">Local</span>
+        <h3><code>obtenerTodos() : Flow&lt;List&gt;</code></h3>
+        <p>Mantiene la interfaz actualizada automáticamente cada vez que hay un cambio en la base de datos local (Programación Reactiva).</p>
+    </div>
+
+    <div class="method-card">
+        <span class="tag tag-cloud">Sincronización</span>
+        <h3><code>sincronizarConNube(adminViewModel)</code></h3>
+        <p>Recorre los productos con estado "Pendiente", invoca el método de inserción en Supabase y, tras el éxito, actualiza el estado local a "Sincronizado".</p>
+    </div>
+
+    <div class="method-card">
+        <span class="tag">UI</span>
+        <h3><code>onValueChange / KeyboardOptions</code></h3>
+        <p>Filtros aplicados en la interfaz para impedir la entrada de texto en campos de Precio y Stock, evitando errores de tipo de dato.</p>
+    </div>
+</section>
+
+<section>
+    <h2>5. Guía de Uso Rápido</h2>
+    <table>
+        <tr>
+            <th>Acción</th>
+            <th>Resultado</th>
+        </tr>
+        <tr>
+            <td>Llenar formulario y Guardar</td>
+            <td>El producto aparece en la lista con etiqueta naranja <strong>⏳ LOCAL</strong>.</td>
+        </tr>
+        <tr>
+            <td>Click en un producto</td>
+            <td>Carga los datos en el formulario para poder <strong>EDITAR</strong>.</td>
+        </tr>
+        <tr>
+            <td>Click en botón "Subir"</td>
+            <td>Los productos pasan a Supabase y cambian a etiqueta verde <strong>✓ EN NUBE</strong>.</td>
+        </tr>
+        <tr>
+            <td>Click en Basurero</td>
+            <td>Elimina el registro permanentemente del teléfono.</td>
+        </tr>
+    </table>
+</section>
+
+<footer style="margin-top: 50px; text-align: center; color: #888;">
+    <p>© 2026 Sistema de Gestión Tienda5 - Desarrollado con Kotlin & Jetpack Compose</p>
+</footer>
+
+</body>
+</html>
